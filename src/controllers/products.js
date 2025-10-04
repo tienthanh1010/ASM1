@@ -1,5 +1,6 @@
 import Product from "../models/products.js";
 
+// Lấy tất cả sản phẩm
 export const getAllProduct = async (req, res) => {
   try {
     const products = await Product.find();
@@ -13,23 +14,25 @@ export const getAllProduct = async (req, res) => {
   }
 };
 
-export const getById = async (req, res) => {
+// Lấy sản phẩm theo id tự tăng
+export const getProductById = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findOne({ id: req.params.id }).select("-__v");
 
     if (!product) {
       return res.status(404).json({ message: "Không tìm thấy sản phẩm" });
     }
 
-    return res.status(200).json({
-      message: "Lấy dữ liệu thành công",
+    res.json({
+      message: "Lấy sản phẩm thành công",
       data: product,
     });
   } catch (error) {
-    return res.status(400).json({ message: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
+// Thêm sản phẩm
 export const addProduct = async (req, res) => {
   try {
     const newProduct = await Product.create(req.body);
@@ -43,42 +46,44 @@ export const addProduct = async (req, res) => {
   }
 };
 
+// Cập nhật sản phẩm theo id tự tăng
 export const updateProduct = async (req, res) => {
-  try {
-    const updateProduct = await Product.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      {
-        new: true, // trả về giá trị sau khi cập nhật
-        runValidators: true, // kiểm tra validate
+    try {
+      // tìm sản phẩm theo id tự tăng, KHÔNG phải _id
+      const product = await Product.findOne({ id: req.params.id });
+  
+      if (!product) {
+        return res.status(404).json({ message: "Không tìm thấy sản phẩm" });
       }
-    );
-
-    if (!updateProduct) {
-      return res.status(400).json({ message: "Cập nhật sản phẩm thất bại" });
+  
+      // bỏ _id nếu người dùng gửi lên
+      const { _id, ...updateData } = req.body;
+  
+      // gán dữ liệu mới và lưu lại
+      Object.assign(product, updateData);
+      const updatedProduct = await product.save();
+  
+      return res.status(200).json({
+        message: "Cập nhật thành công",
+        data: updatedProduct,
+      });
+    } catch (error) {
+      return res.status(400).json({ message: error.message });
     }
-
-    return res.status(200).json({
-      message: "Cập nhật thành công",
-      data: updateProduct,
-    });
-  } catch (error) {
-    return res.status(400).json({ message: error.message });
-  }
-};
-
+  };
+// Xóa sản phẩm theo id tự tăng
 export const deleteProduct = async (req, res) => {
-  try {
-    const product = await Product.findByIdAndDelete(req.params.id);
-
-    if (!product) {
-      return res.status(404).json({ message: "Không tìm thấy sản phẩm" });
+    try {
+      const product = await Product.findOneAndDelete({ id: req.params.id });
+  
+      if (!product) {
+        return res.status(404).json({ message: "Không tìm thấy sản phẩm" });
+      }
+  
+      return res.status(200).json({
+        message: "Xóa sản phẩm thành công",
+      });
+    } catch (error) {
+      return res.status(400).json({ message: error.message });
     }
-
-    return res.status(200).json({
-      message: "Xóa sản phẩm thành công",
-    });
-  } catch (error) {
-    return res.status(400).json({ message: error.message });
-  }
-};
+  };

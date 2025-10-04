@@ -1,4 +1,7 @@
 import mongoose from "mongoose";
+import AutoIncrementFactory from "mongoose-sequence";
+
+const AutoIncrement = AutoIncrementFactory(mongoose);
 
 const productSchema = new mongoose.Schema(
   {
@@ -37,6 +40,7 @@ const productSchema = new mongoose.Schema(
   { timestamps: true, versionKey: false }
 );
 
-const Product = mongoose.model("Product", productSchema);
+productSchema.plugin(AutoIncrement, { inc_field: "id" });
 
+const Product = mongoose.model("Product", productSchema);
 export default Product;
