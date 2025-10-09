@@ -1,13 +1,14 @@
 import { Router } from "express";
-import { getAllProduct, getProductById, addProduct, updateProduct, deleteProduct } from "../controllers/products.js";
+import { getAllProduct, getProductById, createProduct,  updateProduct,  deleteProduct,} from "../controllers/products.js";
+import { validateRequest } from "../middleware/validateRequest.js";
+import {createProductSchema, updateProductSchema,} from "../validation/product.validation.js";
 
-const productRouter = Router();
+const router = Router();
 
-// Routes
-productRouter.get("/", getAllProduct);
-productRouter.get("/:id",getProductById);
-productRouter.post("/", addProduct);
-productRouter.put("/:id", updateProduct);
-productRouter.delete("/:id", deleteProduct);
+router.get("/", getAllProduct);
+router.get("/:id", getProductById);
+router.post("/", validateRequest(createProductSchema), createProduct);
+router.put("/:id", validateRequest(updateProductSchema), updateProduct);
+router.delete("/:id", deleteProduct);
 
-export default productRouter;
+export default router;
