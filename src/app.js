@@ -20,7 +20,7 @@ mongoose
 app.get("/", (req, res) => {
   res.send("Hello 👋 Server is running!");
 });
-app.use("/api/products", productRouter); // Sử dụng router sản phẩm
+app.use("/api/authors", productRouter); // Sử dụng router sản phẩm
 
 // Lắng nghe server
 app.listen(3000, () => {
