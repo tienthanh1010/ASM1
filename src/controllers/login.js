@@ -28,7 +28,7 @@ export const login = async (req, res) => {
 };
 
 // Lấy thông tin người dùng hiện tại
-export const getMe = async (req, res) => {
+export const getProfile = async (req, res) => {
   try {
     const user = req.user;
     res.status(200).json({ success: true, user });
